@@ -1,0 +1,6 @@
+{
+  "name": "NEXUS REMOTE",
+  "description": "Production-oriented Android remote access, local server, WebRTC screen sharing, and permission-based control platform.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

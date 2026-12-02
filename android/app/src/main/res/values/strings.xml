@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NEXUS REMOTE</string>
+    <string name="accessibility_service_label">NEXUS REMOTE Control Assistance</string>
+    <string name="accessibility_service_description">Allows an explicitly paired and approved remote controller to perform taps, swipes, scrolls, text entry, and system navigation while a session is active. Disabled immediately on Emergency Stop.</string>
+</resources>

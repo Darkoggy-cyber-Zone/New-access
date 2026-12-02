@@ -1,0 +1,55 @@
+name: Build Signed NEXUS REMOTE APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'android/**'
+      - 'scripts/build-apk.sh'
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android 35 platform and build-tools
+        run: |
+          yes | sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Build & Sign Release APK
+        working-directory: android
+        run: |
+          gradle assembleRelease
+          mkdir -p ../artifacts/apk
+          UNSIGNED="app/build/outputs/apk/release/app-release-unsigned.apk"
+          SIGNED="../artifacts/apk/nexus-remote-release.apk"
+          if [ -f "app/build/outputs/apk/release/app-release.apk" ]; then
+            cp "app/build/outputs/apk/release/app-release.apk" "$SIGNED"
+          else
+            keytool -genkeypair -v -keystore nexus-ci.jks -alias nexus_remote \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass nexus_ci_pass -keypass nexus_ci_pass \
+              -dname "CN=NEXUS REMOTE, OU=Mobile, O=NexusRemote, L=Unknown, S=Unknown, C=US"
+            "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign \
+              --ks nexus-ci.jks --ks-key-alias nexus_remote \
+              --ks-pass pass:nexus_ci_pass --key-pass pass:nexus_ci_pass \
+              --out "$SIGNED" "$UNSIGNED"
+          fi
+          sha256sum "$SIGNED"
+
+      - name: Upload Signed APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexus-remote-release-apk
+          path: artifacts/apk/nexus-remote-release.apk

@@ -1,0 +1,3 @@
+-keep class com.nexusremote.app.** { *; }
+-keep class org.webrtc.** { *; }
+-dontwarn io.ktor.**
